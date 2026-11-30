@@ -20,6 +20,7 @@ import { useRaceResults, type RaceResultRow } from "@/hooks/useRaceResults";
 import { useLiveRacesList } from "@/hooks/useLiveRaceMatches";
 import { RaceResultNote } from "@/components/races/RaceResultNote";
 import { RaceResultDate } from "@/components/races/RaceResultDate";
+import { sortResultsFastestFirst } from "@/utils/raceResultOrder";
 import { buildRaceNumberMap, dedupeRacesLikeLiveEvents, formatRaceLabel, getRaceKind, formatRaceTime, parseRaceTime } from "@/utils/raceTimeUtils";
 
 const RacesMade = () => {
@@ -126,11 +127,11 @@ const RacesMade = () => {
     const byRace = new Map<number, RaceResultRow[]>();
     (results || []).forEach((row) => {
       if (!byRace.has(row.race_id)) byRace.set(row.race_id, []);
-      byRace.get(row.race_id)!.push(row);
+      byRace.get(row.race_id)?.push(row);
     });
     return Array.from(byRace.entries())
       .map(([id, rows]) => {
-        const sorted = [...rows].sort((a, b) => (b.horses?.tier ?? 0) - (a.horses?.tier ?? 0) || a.time_ms - b.time_ms);
+        const sorted = sortResultsFastestFirst(rows);
         const bestByTier = new Map<number, number>();
         sorted.forEach((row) => {
           const tier = row.horses?.tier ?? 0;
