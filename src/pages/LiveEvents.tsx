@@ -31,6 +31,7 @@ import { HorseStatsPopover } from "@/components/horses/HorseStatsPopover";
 import { useRaceResults } from "@/hooks/useRaceResults";
 import { buildRaceNumberMap, formatRaceTime, formatSurfaceShort, getRaceKind, isShowJumping } from "@/utils/raceTimeUtils";
 import { isHorseTierEligible } from "@/utils/raceTierUtils";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface MatchingHorse {
   id: number;
@@ -113,6 +114,7 @@ const HorseSpecialIcons = ({ traits }: { traits?: string[] }) => {
 };
 
 const LiveEvents = () => {
+  const queryClient = useQueryClient();
   const [raceMatches, setRaceMatches] = useState<RaceMatch[]>([]);
   const [nonMatchingHorses, setNonMatchingHorses] = useState<NonMatchingHorse[]>([]);
   // All horses (used to show logged times even for horses that match other races)
@@ -219,6 +221,10 @@ const LiveEvents = () => {
   };
 
   const fetchLiveRaces = async () => {
+    // All add/edit/delete/status callbacks refresh here. Keep dependent menus,
+    // horse matches, training and saved-result race details fresh as well.
+    queryClient.invalidateQueries({ queryKey: ["live_races"] });
+    queryClient.invalidateQueries({ queryKey: ["race_results"] });
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('breeding-suggestions');

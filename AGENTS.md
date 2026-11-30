@@ -7,3 +7,4 @@
 - Store manual horse parents independently on horses and merge them over breeding-record ancestry through useHorseLineage, so correcting one horse never rewrites siblings or archived projects.
 - Derive descendant links by reversing the shared merged ancestry map, so the Lineage view uses the same bloodline as breeding and parent editing.
 - Reuse HorseLineageDialog for parent editing from both horse cards and Lineage, so validation, saving and ancestry refresh remain identical.
+- Use useLiveRacesList for race-picker data and invalidate live_races and race_results when Live Events refreshes after changes, so names, numbering and availability stay current across dependent views.

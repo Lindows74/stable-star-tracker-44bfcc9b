@@ -11,6 +11,7 @@ import {
 export interface LiveRaceRow {
   id: number;
   race_name: string;
+  track_name?: string | null;
   surface: string;
   distance: string;
   tier_restriction: string | null;
@@ -29,7 +30,7 @@ export const useLiveRacesList = () =>
     queryFn: async (): Promise<LiveRaceRow[]> => {
       const { data, error } = await supabase
         .from("live_races")
-        .select("id, race_name, surface, distance, tier_restriction, is_active, tier_courses")
+        .select("id, race_name, track_name, surface, distance, tier_restriction, is_active, tier_courses")
         .order("id");
       if (error) throw error;
       return (data || []) as unknown as LiveRaceRow[];

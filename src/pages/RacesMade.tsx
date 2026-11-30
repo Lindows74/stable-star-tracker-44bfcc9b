@@ -13,10 +13,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ArrowUp, ChevronDown, ChevronUp, Save, Timer, Trash2, Trophy, X } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useRaceResults, type RaceResultRow } from "@/hooks/useRaceResults";
+import { useLiveRacesList } from "@/hooks/useLiveRaceMatches";
 import { RaceResultNote } from "@/components/races/RaceResultNote";
 import { RaceResultDate } from "@/components/races/RaceResultDate";
 import { buildRaceNumberMap, dedupeRacesLikeLiveEvents, formatRaceLabel, getRaceKind, formatRaceTime, parseRaceTime } from "@/utils/raceTimeUtils";
@@ -30,17 +31,7 @@ const RacesMade = () => {
   const [timeInput, setTimeInput] = useState("");
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
 
-  const { data: races } = useQuery({
-    queryKey: ["live_races_for_results"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("live_races")
-        .select("id, race_name, surface, distance, tier_restriction, is_active")
-        .order("id", { ascending: true });
-      if (error) throw error;
-      return data || [];
-    },
-  });
+  const { data: races } = useLiveRacesList();
 
   const { data: results } = useRaceResults();
 
@@ -148,14 +139,14 @@ const RacesMade = () => {
         });
         return {
           raceId: id,
-          race: rows[0].live_races,
+          race: racesById.get(id) || rows[0].live_races,
           rows: sorted,
           bestByTier,
           number: raceNumbers.get(id) ?? null,
         };
       })
       .sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
-  }, [results, raceNumbers]);
+  }, [results, raceNumbers, racesById]);
 
   return (
     <Layout>
@@ -200,7 +191,7 @@ const RacesMade = () => {
               <div className="space-y-1">
                 <label className="text-xs font-medium">Race</label>
                 <Select value={raceId} onValueChange={setRaceId}>
-                  <SelectTrigger>
+                  <SelectTrigger className="h-auto py-2 [&>span]:whitespace-normal [&>span]:text-left">
                     <SelectValue placeholder="Choose race..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -210,7 +201,8 @@ const RacesMade = () => {
                         {race.tier_restriction && getRaceKind(race) !== "sj"
                           ? ` ${race.tier_restriction === "odd_grades" ? "Odd" : "Even"}`
                           : ""}
-                        {race.race_name ? ` — ${race.race_name}` : ""}
+                        {race.track_name || race.race_name ? ` — ${race.track_name || race.race_name}` : ""}
+                        {race.track_name && race.race_name && race.track_name !== race.race_name ? ` — ${race.race_name}` : ""}
                         {race.is_active === false ? " (deactivated race)" : ""}
 
                       </SelectItem>
@@ -268,8 +260,11 @@ const RacesMade = () => {
                             <span className="ml-2 text-xs font-normal text-destructive">(deactivated race)</span>
                           )}
                         </CardTitle>
-                        {group.race.race_name && (
-                          <p className="text-xs text-muted-foreground truncate">{group.race.race_name}</p>
+                        {(group.race.race_name || group.race.track_name) && (
+                          <p className="text-xs text-muted-foreground break-words">
+                            {group.race.race_name}
+                            {group.race.track_name && group.race.track_name !== group.race.race_name ? ` — ${group.race.track_name}` : ""}
+                          </p>
                         )}
                       </div>
 
