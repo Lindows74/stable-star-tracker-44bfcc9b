@@ -18,6 +18,7 @@ export const OFFICIAL_TRAIT_CATEGORIES = {
     "Perfect Step",
     "River Rider",
     "Fast Draw",
+    "Revitalizing Surge",
   ],
   "Distance Preference Traits": [
     "Quick Gallop",

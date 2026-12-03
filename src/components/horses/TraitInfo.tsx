@@ -260,11 +260,11 @@ export const TRAIT_INFO: Record<string, TraitInfo> = {
     category: "Star Club",
   },
 
-  // Miscellaneous/Deprecated Traits
+  // Cross Country game mode trait (active in game)
   "Revitalizing Surge": {
     icon: HeartPulse,
     description: "Regenerates Sprint Energy when passing gates in Cross Country.",
-    category: "Misc",
+    category: "Game Mode",
   },
 
   // Friesian Cosmetic Traits
