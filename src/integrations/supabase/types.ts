@@ -22,6 +22,7 @@ export type Database = {
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           breeding_note_id: number
           created_at?: string
@@ -68,6 +69,7 @@ export type Database = {
           tries: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           foal_id?: number | null
@@ -137,6 +139,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -163,6 +166,7 @@ export type Database = {
           id: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -183,6 +187,7 @@ export type Database = {
           id: number
           percentage: number
         }
+        ComputedFields: never
         Insert: {
           breed_id: number
           created_at?: string
@@ -221,6 +226,7 @@ export type Database = {
           horse_id: number
           id: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -250,6 +256,7 @@ export type Database = {
           horse_id: number
           id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           distance: Database["public"]["Enums"]["distance_type"]
@@ -279,6 +286,7 @@ export type Database = {
           id: number
           position: Database["public"]["Enums"]["position_type"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           horse_id: number
@@ -308,6 +316,7 @@ export type Database = {
           id: number
           surface: Database["public"]["Enums"]["surface_type"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           horse_id: number
@@ -339,6 +348,7 @@ export type Database = {
           trait_name: string
           trait_value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           horse_id: number
@@ -396,6 +406,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acceleration?: number | null
           agility?: number | null
@@ -484,11 +495,12 @@ export type Database = {
           race_name: string
           start_time: string
           surface: string
-          tier_courses: Json
+          tier_courses: NonNullable<Json>
           tier_restriction: string | null
           track_name: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           distance: string
@@ -499,7 +511,7 @@ export type Database = {
           race_name: string
           start_time: string
           surface: string
-          tier_courses?: Json
+          tier_courses?: NonNullable<Json>
           tier_restriction?: string | null
           track_name?: string | null
           updated_at?: string
@@ -514,7 +526,7 @@ export type Database = {
           race_name?: string
           start_time?: string
           surface?: string
-          tier_courses?: Json
+          tier_courses?: NonNullable<Json>
           tier_restriction?: string | null
           track_name?: string | null
           updated_at?: string
@@ -532,6 +544,7 @@ export type Database = {
           time_ms: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           horse_id: number
@@ -578,6 +591,7 @@ export type Database = {
           tier: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -605,6 +619,7 @@ export type Database = {
           race_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           horse_id: number
