@@ -9,3 +9,4 @@
 - Reuse HorseLineageDialog for parent editing from both horse cards and Lineage, so validation, saving and ancestry refresh remain identical.
 - Use useLiveRacesList for race-picker data and invalidate live_races and race_results when Live Events refreshes after changes, so names, numbering and availability stay current across dependent views.
 - Keep saved-attempt display ordering in raceResultOrder separate from tier-ranking utilities, so changing list order cannot change trophies or horse-card placements.
+- Keep package-lock.json in sync whenever package.json changes (check with `npm ci --dry-run`), because the GitHub Pages workflow installs with npm ci and fails on any mismatch.
