@@ -29,7 +29,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { HorseStatsPopover } from "@/components/horses/HorseStatsPopover";
 import { useRaceResults } from "@/hooks/useRaceResults";
-import { buildRaceNumberMap, formatRaceTime, formatSurfaceShort, getRaceKind, isShowJumping } from "@/utils/raceTimeUtils";
+import { buildRaceNumberMap, dedupeRacesLikeLiveEvents, formatRaceTime, formatSurfaceShort, getRaceKind, isShowJumping } from "@/utils/raceTimeUtils";
 import { isHorseTierEligible } from "@/utils/raceTierUtils";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -250,82 +250,9 @@ const LiveEvents = () => {
             .filter((horse: MatchingHorse) => isHorseTierEligible(race.tier_restriction, horse.tier))
         }));
         
-        // Sort to match the official list: 17 Flat, 3 Steeplechase (incl. 1100m under repair), then Cross Country
-        const flatOrder = [
-          { d: '800', s: 'very_soft' },
-          { d: '900', s: 'firm' },
-          { d: '1000', s: 'hard' },
-          { d: '1200', s: 'medium' },
-          { d: '1200', s: 'very_soft' },
-          { d: '1400', s: 'medium' },
-          { d: '1600', s: 'firm' },
-          { d: '1600', s: 'hard' },
-          { d: '1600', s: 'very_hard' },
-          { d: '1800', s: 'very_hard' },
-          { d: '2000', s: 'hard' },
-          { d: '2000', s: 'soft' },
-          { d: '2400', s: 'firm' },
-          { d: '2800', s: 'very_hard' },
-          { d: '3000', s: 'hard' },
-          { d: '3200', s: 'soft' },
-          { d: '3200', s: 'very_hard' },
-        ];
-        const steepleOrder = [
-          { d: '900', s: 'very_hard' },
-          { d: '1100', s: 'very_hard' }, // Under Repair (even grades)
-          { d: '1400', s: 'firm' },
-        ];
-        
-        const isSJ = (r: any) => isShowJumping(r);
-        const isCrossCountry = (r: any) => !isSJ(r) && (r.distance === '0' || /cross country/i.test(r.race_name || ''));
-        // Classify by distance+surface first so renaming a race never changes its number
-        const isSteeple = (r: any) =>
-          !isCrossCountry(r) && !isSJ(r) &&
-          (steepleOrder.some(o => o.d === String(r.distance) && o.s === r.surface) ||
-            /steeplechase/i.test(r.race_name || ''));
+        // Use the same displayed race rows and order as all dependent race pickers.
+        const sorted = dedupeRacesLikeLiveEvents<RaceMatch>(raceMatchesWithAll);
 
-        
-        const flats = raceMatchesWithAll.filter((r: any) => !isSteeple(r) && !isCrossCountry(r) && !isSJ(r));
-        const steeples = raceMatchesWithAll.filter((r: any) => isSteeple(r));
-        
-        // Cross Country: any surface, deduped by surface + tier restriction
-        const showJumpingAll = raceMatchesWithAll.filter((r: any) => isSJ(r));
-        const showJumping = Array.from(
-          new Map(showJumpingAll.map((r: any) => [`${r.tier_restriction || ''}`, r])).values()
-        ).sort((a: any, b: any) => {
-          const grade = (r: any) => (r.tier_restriction === 'even_grades' ? 0 : 1);
-          const d = grade(a) - grade(b);
-          return d !== 0 ? d : (a.id || 0) - (b.id || 0);
-        });
-        const crossAll = raceMatchesWithAll.filter((r: any) => isCrossCountry(r));
-        const cross = Array.from(
-          new Map(crossAll.map((r: any) => [`${r.surface}|${r.tier_restriction || ''}`, r])).values()
-        );
-        
-        const sortByOrder = (arr: any[], order: { d: string; s: string }[]) =>
-          arr.sort((a, b) => {
-            const ia = order.findIndex(o => o.d === a.distance && o.s === a.surface);
-            const ib = order.findIndex(o => o.d === b.distance && o.s === b.surface);
-            const na = ia === -1 ? Number.MAX_SAFE_INTEGER : ia;
-            const nb = ib === -1 ? Number.MAX_SAFE_INTEGER : ib;
-            return na - nb;
-          });
-        
-        const flatsSorted = sortByOrder(flats, flatOrder);
-        const steeplesSorted = sortByOrder(steeples, steepleOrder);
-        const crossSorted = cross.sort((a: any, b: any) => {
-          // Known surfaces first (Very Hard, Very Soft), then any new ones, finally by id
-          const surfPref = ['very_hard', 'very_soft', 'hard', 'firm', 'medium', 'soft'];
-          const pref = (s: string) => {
-            const i = surfPref.indexOf(s);
-            return i === -1 ? surfPref.length : i;
-          };
-          const d = pref(a.surface) - pref(b.surface);
-          return d !== 0 ? d : (a.id || 0) - (b.id || 0);
-        });
-        
-        const sorted = [...flatsSorted, ...steeplesSorted, ...crossSorted, ...showJumping];
-        
         setVisibleCount(INITIAL_RACES);
         setTotalHorses(data.totalHorses || 0);
         

@@ -228,35 +228,18 @@ export const buildRaceNumberMap = (races: any[] = []): Map<number, number> => {
   return map;
 };
 
-// The races shown in Live Events: cross country is deduped by surface + tier
-// restriction (the same rule Live Events uses), everything else is kept as is.
+// Display one row per event without deleting stored race IDs or results.
+// XC/SJ share a row by surface/grade; Flat/SC retain distinct named tracks.
 export const dedupeRacesLikeLiveEvents = <T extends Record<string, any>>(races: T[] = []): T[] => {
   const sorted = sortRacesCanonically(races);
-  // Live Events keeps the LAST duplicate for a surface|tier key (Map overwrite),
-  // but in the position of the FIRST one. Mirror that exactly so names match.
-  const crossByKey = new Map<string, T>();
-  const dedupKey = (race: any) => `${getRaceKind(race)}|${race.surface}|${race.tier_restriction || ""}`;
-  const isDeduped = (race: any) => {
+  const dedupKey = (race: T) => {
     const kind = getRaceKind(race);
-    return kind === "xc" || kind === "sj";
+    const identity = `${kind}|${race.surface}|${race.tier_restriction || ""}`;
+    if (kind === "xc" || kind === "sj") return identity;
+    return JSON.stringify([identity, String(race.distance), race.race_name || "", race.track_name || ""]);
   };
-  sorted.forEach((race) => {
-    if (!isDeduped(race)) return;
-    crossByKey.set(dedupKey(race), race);
-  });
-  const usedKeys = new Set<string>();
-  const out: T[] = [];
-  sorted.forEach((race) => {
-    if (!isDeduped(race)) {
-      out.push(race);
-      return;
-    }
-    const key = dedupKey(race);
-    if (usedKeys.has(key)) return;
-    usedKeys.add(key);
-    out.push(crossByKey.get(key) as T);
-  });
-  return out;
+  // Keep the latest row (and its match data) at the canonical first position.
+  const byKey = new Map<string, T>();
+  sorted.forEach((race) => byKey.set(dedupKey(race), race));
+  return Array.from(byKey.values());
 };
-
-
